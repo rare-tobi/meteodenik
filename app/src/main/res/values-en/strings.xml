@@ -36,6 +36,12 @@
     <string name="debug_pocet_mest">Number of cities: %1$d</string>
     <string name="debug_smazat">Delete</string>
     <string name="debug_teplota_poznamka">Temperature will be added in lesson 11</string>
+    <!-- Texty pro DetailObrazovka -->
+    <string name="detail_titulek">City details</string>
+    <string name="detail_zpet">Back</string>
+    <string name="detail_mesto_nenalezeno">City not found.</string>
+    <string name="detail_aktualni_teplota">Current temperature: %1$s</string>
+
 
 
     <plurals name="pocet_zaznamu">

@@ -36,6 +36,12 @@
     <string name="debug_pocet_mest">Počet měst: %1$d</string>
     <string name="debug_smazat">Smazat</string>
     <string name="debug_teplota_poznamka">Teplotu doplníme v lekci 11</string>
+    <!-- Texty pro DetailObrazovka -->
+    <string name="detail_titulek">Detail města</string>
+    <string name="detail_zpet">Zpět</string>
+    <string name="detail_mesto_nenalezeno">Město nebylo nalezeno.</string>
+    <string name="detail_aktualni_teplota">Aktuální teplota: %1$s</string>
+
 
 
     <plurals name="pocet_zaznamu">
