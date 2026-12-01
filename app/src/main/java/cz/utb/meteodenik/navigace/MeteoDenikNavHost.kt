@@ -22,7 +22,9 @@ fun MeteoDenikNavHost(
         composable<Seznam> {
             SeznamMestObrazovka(
                 onMestoKliknuto = { mestoId ->
-                    navController.navigate(Detail(mestoId = mestoId))
+                    navController.navigate(Detail(mestoId = mestoId)) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -67,10 +68,18 @@ private fun DetailObsah(
                     .padding(vnitrniOkraje),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.detail_mesto_nenalezeno),
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.detail_mesto_nenalezeno),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Button(onClick = onZpet) {
+                        Text(stringResource(R.string.detail_zpet))
+                    }
+                }
             }
         } else {
             Column(
@@ -86,7 +95,7 @@ private fun DetailObsah(
                 )
 
                 val textTeploty = if (mesto.teplotaC != null) {
-                    stringResource(R.string.mesto_teplota, mesto.teplotaC)
+                    stringResource(R.string.teplota_format, mesto.teplotaC)
                 } else {
                     stringResource(R.string.teplota_chybi)
                 }
