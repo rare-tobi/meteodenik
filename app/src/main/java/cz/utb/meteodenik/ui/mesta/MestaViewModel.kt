@@ -32,7 +32,10 @@ class MestaViewModel(
     }
 
     fun pridejMesto(nazev: String): Boolean {
-        val uspech = MestaZdroj.pridej(nazev)
+        val ocisteny = nazev.trim()
+        if (ocisteny.isEmpty()) return false
+
+        val uspech = MestaZdroj.pridej(ocisteny)
         _uiState.update {
             it.copy(chyba = if (uspech) null else "Duplicitní nebo prázdný název města")
         }
@@ -57,6 +60,6 @@ class MestaViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        Log.d("Stav", "MestaViewModel onCleared")
+        Log.d("Stav", "onCleared")
     }
 }

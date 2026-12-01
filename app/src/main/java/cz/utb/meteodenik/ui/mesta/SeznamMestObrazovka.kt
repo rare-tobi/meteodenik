@@ -82,6 +82,7 @@ private fun SeznamMestObsah(
     onZrusitChybu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Rozepsaný text je čistě přechodný stav vstupního pole UI (nikoli doménová data aplikace), a díky rememberSaveable přežije otočení displeje i smrt procesu bez zatěžování ViewModelu každým stiskem klávesy.
     var novyNazev by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
