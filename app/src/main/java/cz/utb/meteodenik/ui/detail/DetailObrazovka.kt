@@ -24,11 +24,30 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
+import androidx.lifecycle.AbstractSavedStateViewModelFactory
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalSavedStateRegistryOwner
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import cz.utb.meteodenik.data.Repozitare
 
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                DetailViewModel(
+                    savedStateHandle = createSavedStateHandle(),
+                    repository = Repozitare.meteo
+                )
+            }
+        }
+    )
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -37,6 +56,7 @@ fun DetailObrazovka(
         onZpet = onZpet
     )
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,11 +114,15 @@ private fun DetailObsah(
                     style = MaterialTheme.typography.headlineMedium
                 )
 
-                val textTeploty = if (mesto.teplotaC != null) {
-                    stringResource(R.string.teplota_format, mesto.teplotaC)
+                // Uvnitř DetailObsah (místo mesto.teplotaC):
+                val teplotaC: Double? = stav.teplotaC
+                val textTeploty = if (teplotaC != null) {
+                    stringResource(R.string.teplota_format, teplotaC)
                 } else {
                     stringResource(R.string.teplota_chybi)
                 }
+
+
 
                 Text(
                     text = stringResource(R.string.detail_aktualni_teplota, textTeploty),
@@ -115,7 +139,12 @@ private fun DetailObsahPreview() {
     MeteoDenikTheme {
         DetailObsah(
             stav = DetailUiState(
-                mesto = Mesto(id = 1, nazev = "Zlín", teplotaC = 21.4)
+                mesto = Mesto(
+                    id = 1,
+                    nazev = "Zlín",
+                    sirka = 49.2265,
+                    delka = 17.6679
+                )
             ),
             onZpet = {}
         )

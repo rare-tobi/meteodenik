@@ -41,7 +41,15 @@
     <string name="detail_zpet">Back</string>
     <string name="detail_mesto_nenalezeno">City not found.</string>
     <string name="detail_aktualni_teplota">Current temperature: %1$s</string>
-
+    <string name="chyba_bez_pripojeni">No internet connection. Please check Wi-Fi or cellular data.</string>
+    <string name="chyba_server_neodpovida">Server not responding. Please try again later.</string>
+    <string name="chyba_prilis_mnoho_dotazu">You have reached the limit of queries. Please try again in one minute.</string>
+    <string name="chyba_pozadavku">Couldn\'t load data. Please try removing and adding the city again.</string>
+    <string name="chyba_serveru">There is an error on data provider\'s side. Please try again later.</string>
+    <string name="chyba_neplatna_odpoved">Unexpected response from the server. If you are connected to a public Wi-Fi, please log in to it first.</string>
+    <string name="chyba_jina_site">Connection couldn\'t be established..</string>
+    <string name="akce_zkusit_znovu">Try again</string>
+    <string name="akce_obnovit">Restore</string>
 
 
     <plurals name="pocet_zaznamu">

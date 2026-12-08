@@ -1,65 +1,56 @@
 package cz.utb.meteodenik.ui.mesta
 
-import android.util.Log
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cz.utb.meteodenik.data.MestaZdroj
+import cz.utb.meteodenik.data.DuvodSelhani
+import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.Repozitare
+import cz.utb.meteodenik.data.VysledekSite
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MestaViewModel(
-    private val savedStateHandle: SavedStateHandle
+    private val repository: MeteoRepository = Repozitare.meteo
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        MestaUiState(
-            mesta = MestaZdroj.mesta.value,
-            vybraneMestoId = savedStateHandle["vybrane_mesto_id"]
-        )
-    )
+    private val _uiState = MutableStateFlow(MestaUiState(nacitaSe = true))
     val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
 
     init {
+        obnov()
+    }
+
+    fun obnov() {
+        _uiState.value = _uiState.value.copy(nacitaSe = true, chyba = null)
         viewModelScope.launch {
-            MestaZdroj.mesta.collect { aktualizovanySeznam ->
-                _uiState.update { it.copy(mesta = aktualizovanySeznam) }
+            try {
+                var prvniChyba: DuvodSelhani? = null
+                val vysledky: List<MestoSPocasim> = repository.vychoziMesta.map { mesto ->
+                    when (val vysledek = repository.aktualniPocasi(mesto)) {
+                        is VysledekSite.Uspech -> MestoSPocasim(
+                            mesto = mesto,
+                            pocasi = vysledek.data
+                        )
+                        is VysledekSite.Chyba -> {
+                            if (prvniChyba == null) prvniChyba = vysledek.duvod
+                            MestoSPocasim(
+                                mesto = mesto,
+                                pocasi = null
+                            )
+                        }
+                    }
+                }
+                _uiState.value = _uiState.value.copy(
+                    mesta = vysledky,
+                    nacitaSe = false,
+                    chyba = prvniChyba
+                )
+            } catch (e: CancellationException) {
+                throw e
             }
         }
-    }
-
-    fun pridejMesto(nazev: String): Boolean {
-        val ocisteny = nazev.trim()
-        if (ocisteny.isEmpty()) return false
-
-        val uspech = MestaZdroj.pridej(ocisteny)
-        _uiState.update {
-            it.copy(chyba = if (uspech) null else "Duplicitní nebo prázdný název města")
-        }
-        return uspech
-    }
-
-    fun smazMesto(id: Int) {
-        MestaZdroj.smaz(id)
-        if (_uiState.value.vybraneMestoId == id) {
-            vyberMesto(null)
-        }
-    }
-
-    fun vyberMesto(id: Int?) {
-        savedStateHandle["vybrane_mesto_id"] = id
-        _uiState.update { it.copy(vybraneMestoId = id) }
-    }
-
-    fun zrusChybu() {
-        _uiState.update { it.copy(chyba = null) }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        Log.d("Stav", "onCleared")
     }
 }
