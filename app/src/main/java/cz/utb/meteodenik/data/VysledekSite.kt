@@ -1,10 +1,13 @@
 package cz.utb.meteodenik.data
 
 enum class DuvodSelhani {
-    BEZ_SITE,
-    SERVER,
-    NEPLATNA_DATA,
-    NEZNAMY
+    BEZ_PRIPOJENI,
+    SERVER_NEODPOVIDA,
+    PRILIS_MNOHO_DOTAZU,
+    CHYBA_POZADAVKU,
+    CHYBA_SERVERU,
+    NEPLATNA_ODPOVED,
+    JINA_CHYBA_SITE
 }
 
 sealed interface VysledekSite<out T> {

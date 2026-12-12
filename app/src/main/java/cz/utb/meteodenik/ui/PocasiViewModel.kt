@@ -45,13 +45,25 @@ class PocasiViewModel(
     }
 
     private fun popisChyby(duvod: DuvodSelhani, kodHttp: Int?): String = when (duvod) {
-        DuvodSelhani.BEZ_SITE -> "Chybí připojení k internetu. Zkontrolujte síť."
-        DuvodSelhani.SERVER -> if (kodHttp != null) {
-            "Chyba serveru (HTTP $kodHttp)."
+        DuvodSelhani.BEZ_PRIPOJENI ->
+            "Nejste připojeni k internetu. Zkontrolujte Wi-Fi nebo mobilní data."
+        DuvodSelhani.SERVER_NEODPOVIDA ->
+            "Server neodpovídá. Zkuste to prosím za chvíli."
+        DuvodSelhani.PRILIS_MNOHO_DOTAZU ->
+            "Dosáhli jste limitu dotazů. Zkuste to za minutu."
+        DuvodSelhani.CHYBA_POZADAVKU -> if (kodHttp != null) {
+            "Data se nepovedlo načíst (HTTP $kodHttp)."
         } else {
-            "Server momentálně neodpovídá."
+            "Data se nepovedlo načíst. Zkuste město odebrat a přidat znovu."
         }
-        DuvodSelhani.NEPLATNA_DATA -> "Nepodařilo se zpracovat data ze serveru."
-        DuvodSelhani.NEZNAMY -> "Nastala neočekávaná chyba při načítání počasí."
+        DuvodSelhani.CHYBA_SERVERU -> if (kodHttp != null) {
+            "Na straně poskytovatele dat je porucha (HTTP $kodHttp)."
+        } else {
+            "Na straně poskytovatele dat je porucha. Zkuste to později."
+        }
+        DuvodSelhani.NEPLATNA_ODPOVED ->
+            "Server poslal neočekávanou odpověď. Pokud jste na veřejné Wi-Fi, přihlaste se do ní."
+        DuvodSelhani.JINA_CHYBA_SITE ->
+            "Spojení se nepovedlo dokončit."
     }
 }

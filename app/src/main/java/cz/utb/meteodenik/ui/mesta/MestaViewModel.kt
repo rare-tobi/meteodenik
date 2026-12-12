@@ -16,7 +16,12 @@ class MestaViewModel(
     private val repository: MeteoRepository = Repozitare.meteo
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MestaUiState(nacitaSe = true))
+    private val _uiState = MutableStateFlow(
+        MestaUiState(
+            mesta = repository.vychoziMesta.map { MestoSPocasim(mesto = it, pocasi = null) },
+            nacitaSe = true
+        )
+    )
     val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
 
     init {
@@ -24,33 +29,30 @@ class MestaViewModel(
     }
 
     fun obnov() {
+        val puvodniPocasi = _uiState.value.mesta.associate { it.mesto.id to it.pocasi }
         _uiState.value = _uiState.value.copy(nacitaSe = true, chyba = null)
         viewModelScope.launch {
-            try {
-                var prvniChyba: DuvodSelhani? = null
-                val vysledky: List<MestoSPocasim> = repository.vychoziMesta.map { mesto ->
-                    when (val vysledek = repository.aktualniPocasi(mesto)) {
-                        is VysledekSite.Uspech -> MestoSPocasim(
+            var prvniChyba: DuvodSelhani? = null
+            val vysledky: List<MestoSPocasim> = repository.vychoziMesta.map { mesto ->
+                when (val vysledek = repository.aktualniPocasi(mesto)) {
+                    is VysledekSite.Uspech -> MestoSPocasim(
+                        mesto = mesto,
+                        pocasi = vysledek.data
+                    )
+                    is VysledekSite.Chyba -> {
+                        if (prvniChyba == null) prvniChyba = vysledek.duvod
+                        MestoSPocasim(
                             mesto = mesto,
-                            pocasi = vysledek.data
+                            pocasi = puvodniPocasi[mesto.id] // zachová načtenou teplotu
                         )
-                        is VysledekSite.Chyba -> {
-                            if (prvniChyba == null) prvniChyba = vysledek.duvod
-                            MestoSPocasim(
-                                mesto = mesto,
-                                pocasi = null
-                            )
-                        }
                     }
                 }
-                _uiState.value = _uiState.value.copy(
-                    mesta = vysledky,
-                    nacitaSe = false,
-                    chyba = prvniChyba
-                )
-            } catch (e: CancellationException) {
-                throw e
             }
+            _uiState.value = _uiState.value.copy(
+                mesta = vysledky,
+                nacitaSe = false,
+                chyba = prvniChyba
+            )
         }
     }
 }
